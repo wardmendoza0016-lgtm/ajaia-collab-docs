@@ -31,26 +31,13 @@ export default function UploadButton() {
   }
 
   return (
-    <div style={{ display: "inline-block", marginLeft: 12 }}>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".txt,.md,.docx"
-        onChange={onChange}
-        hidden
-      />
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={busy}
-        style={{ padding: "8px 16px" }}
-      >
-        {busy ? "Importing…" : "Upload file"}
+    <div className="import">
+      <input ref={inputRef} type="file" accept=".txt,.md,.docx" onChange={onChange} hidden />
+      <button type="button" className="btn" onClick={() => inputRef.current?.click()} disabled={busy}>
+        {busy ? "Importing…" : "Import file"}
       </button>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
-        Supported: .txt, .md, .docx (max 2 MB). Becomes a new editable document.
-      </div>
-      {error && <div style={{ color: "crimson", marginTop: 4 }}>{error}</div>}
+      <span className="hint">.txt, .md or .docx, up to 2 MB. Opens as a new document.</span>
+      {error && <span className="error" role="alert">{error}</span>}
     </div>
   );
 }

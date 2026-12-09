@@ -7,6 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { createDocument, logout } from "../actions";
 import UploadButton from "./UploadButton";
 
+const fmt = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
 export default async function DocumentsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/");
@@ -32,45 +35,76 @@ export default async function DocumentsPage() {
     .orderBy(desc(documents.updatedAt));
 
   return (
-    <main style={{ maxWidth: 720, margin: "40px auto", padding: 16, fontFamily: "system-ui" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1>Documents</h1>
-        <div>
-          <span style={{ marginRight: 12 }}>Signed in as <b>{user.name}</b></span>
-          <form action={logout} style={{ display: "inline" }}>
-            <button type="submit">Switch user</button>
+    <>
+      <header className="topbar">
+        <Link href="/documents" className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          Ajaia Docs
+        </Link>
+        <div className="user-chip">
+          <span className="avatar" aria-hidden="true">{user.name[0]}</span>
+          <span>{user.name}</span>
+          <form action={logout}>
+            <button type="submit" className="btn btn-sm">Switch user</button>
           </form>
         </div>
       </header>
 
-      <div style={{ margin: "16px 0", display: "flex", alignItems: "flex-start" }}>
-        <form action={createDocument}>
-          <button type="submit" style={{ padding: "8px 16px" }}>+ New document</button>
-        </form>
-        <UploadButton />
-      </div>
+      <main className="page">
+        <div className="page-head">
+          <h1>Documents</h1>
+          <div className="actions">
+            <form action={createDocument}>
+              <button type="submit" className="btn btn-primary">New document</button>
+            </form>
+            <UploadButton />
+          </div>
+        </div>
 
-      <h2>My documents</h2>
-      {owned.length === 0 && <p style={{ color: "#666" }}>No documents yet. Create one above.</p>}
-      <ul>
-        {owned.map((d) => (
-          <li key={d.id}>
-            <Link href={`/documents/${d.id}`}>{d.title}</Link>
-            <small style={{ color: "#666" }}> · updated {d.updatedAt.toLocaleString()}</small>
-          </li>
-        ))}
-      </ul>
+        <h2 className="section-title">My documents</h2>
+        {owned.length === 0 ? (
+          <p className="empty">
+            You don’t have any documents yet. Start a new one, or import a .docx, .md or .txt file.
+          </p>
+        ) : (
+          <ul className="doc-list">
+            {owned.map((d) => (
+              <li key={d.id} className="doc-row owned">
+                <Link href={`/documents/${d.id}`}>
+                  <span>
+                    <div className="doc-title-text">{d.title}</div>
+                    <div className="doc-meta">Edited {fmt(d.updatedAt)}</div>
+                  </span>
+                  <span className="badge">Owner</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <h2>Shared with me</h2>
-      {shared.length === 0 && <p style={{ color: "#666" }}>Nothing has been shared with you.</p>}
-      <ul>
-        {shared.map((d) => (
-          <li key={d.id}>
-            <Link href={`/documents/${d.id}`}>{d.title}</Link>
-            <small style={{ color: "#666" }}> · from {d.ownerName} · {d.permission}</small>
-          </li>
-        ))}
-      </ul>
-    </main>
+        <h2 className="section-title">Shared with me</h2>
+        {shared.length === 0 ? (
+          <p className="empty">Nothing has been shared with you yet. Shared documents appear here.</p>
+        ) : (
+          <ul className="doc-list">
+            {shared.map((d) => (
+              <li key={d.id} className="doc-row shared">
+                <Link href={`/documents/${d.id}`}>
+                  <span>
+                    <div className="doc-title-text">{d.title}</div>
+                    <div className="doc-meta">
+                      Shared by {d.ownerName}, edited {fmt(d.updatedAt)}
+                    </div>
+                  </span>
+                  <span className="badge badge-shared">
+                    {d.permission === "edit" ? "Can edit" : "View only"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+    </>
   );
 }
