@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { documents, documentShares, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { createDocument, logout } from "../actions";
+import UploadButton from "./UploadButton";
 
 export default async function DocumentsPage() {
   const user = await getCurrentUser();
@@ -42,9 +43,12 @@ export default async function DocumentsPage() {
         </div>
       </header>
 
-      <form action={createDocument} style={{ margin: "16px 0" }}>
-        <button type="submit" style={{ padding: "8px 16px" }}>+ New document</button>
-      </form>
+      <div style={{ margin: "16px 0", display: "flex", alignItems: "flex-start" }}>
+        <form action={createDocument}>
+          <button type="submit" style={{ padding: "8px 16px" }}>+ New document</button>
+        </form>
+        <UploadButton />
+      </div>
 
       <h2>My documents</h2>
       {owned.length === 0 && <p style={{ color: "#666" }}>No documents yet. Create one above.</p>}
