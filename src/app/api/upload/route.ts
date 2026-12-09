@@ -1,40 +1,15 @@
 import { NextResponse } from "next/server";
 import mammoth from "mammoth";
 import { marked } from "marked";
-import sanitizeHtml from "sanitize-html";
 import { db } from "@/db";
 import { documents } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { clean, textToHtml } from "@/lib/import";
 
 export const runtime = "nodejs";
 
 const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 const ALLOWED = [".txt", ".md", ".docx"];
-
-function escapeHtml(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function textToHtml(text: string) {
-  return text
-    .replace(/\r\n/g, "\n")
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-    .join("");
-}
-
-// Only keep tags our editor supports. Drops scripts, images, styles, etc.
-function clean(html: string) {
-  return sanitizeHtml(html, {
-    allowedTags: [
-      "h1", "h2", "h3", "p", "br", "strong", "em", "u", "s",
-      "ul", "ol", "li", "blockquote", "code", "pre", "hr",
-    ],
-    allowedAttributes: {},
-  });
-}
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();

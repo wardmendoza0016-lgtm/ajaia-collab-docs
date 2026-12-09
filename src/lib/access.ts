@@ -1,22 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { documents, documentShares } from "@/db/schema";
+import { resolveAccess, type Access } from "./permissions";
 
-export type Access = "owner" | "edit" | "view" | null;
-
-// Pure function: easy to unit test (this will be our automated test target)
-export function resolveAccess(
-  ownerId: string,
-  userId: string,
-  sharePermission?: "view" | "edit" | null
-): Access {
-  if (ownerId === userId) return "owner";
-  return sharePermission ?? null;
-}
-
-export function canEdit(access: Access) {
-  return access === "owner" || access === "edit";
-}
+export { canEdit, resolveAccess, type Access } from "./permissions";
 
 export async function getAccess(documentId: string, userId: string) {
   const [doc] = await db.select().from(documents).where(eq(documents.id, documentId));
