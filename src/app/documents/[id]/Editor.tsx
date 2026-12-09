@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import SharePanel, { type ShareRow } from "./SharePanel";
 
 type Status = "idle" | "saving" | "saved" | "error";
 
@@ -13,12 +14,14 @@ export default function Editor({
   initialContent,
   access,
   editable,
+  shares,
 }: {
   docId: string;
   initialTitle: string;
   initialContent: string;
   access: string;
   editable: boolean;
+  shares: ShareRow[];
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [status, setStatus] = useState<Status>("idle");
@@ -107,6 +110,8 @@ export default function Editor({
         aria-label="Document title"
         style={{ width: "100%", fontSize: 28, fontWeight: 600, border: "none", outline: "none", margin: "16px 0" }}
       />
+
+      {access === "owner" && <SharePanel docId={docId} shares={shares} />}
 
       {editable && editor && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
